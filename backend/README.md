@@ -19,8 +19,8 @@ Copy-Item .env.example .env
 
 [Swagger](http://127.0.0.1:8000/docs), [OpenAPI](http://127.0.0.1:8000/openapi.json)
 и [проверка процесса](http://127.0.0.1:8000/api/v1/health) доступны без подключения к БД.
-Для авторизации нужен `DATABASE_URL` и таблица `users`. PostgreSQL и миграции Alembic
-готовит участник 3. Приложение не создаёт таблицы при старте.
+Перед работой с данными выполните [настройку PostgreSQL и миграции](DATABASE.md).
+Приложение не создаёт таблицы при старте.
 
 ## Проверка без PostgreSQL
 
@@ -32,12 +32,12 @@ Copy-Item .env.example .env
 .venv\Scripts\ruff format --check app
 ```
 
-Чтобы вручную проверить авторизацию через Swagger до появления миграций,
+Чтобы вручную проверить API через Swagger на новой локальной SQLite,
 выполните в отдельном PowerShell из `backend` после настройки `SECRET_KEY`:
 
 ```powershell
-$env:DATABASE_URL = 'sqlite:///./.venv/demo.db'
-.venv\Scripts\python -c "from sqlalchemy import create_engine; from app.models.user import User; User.__table__.create(create_engine('sqlite:///./.venv/demo.db'), checkfirst=True)"
+$env:DATABASE_URL = 'sqlite:///./.venv/social.db'
+.venv\Scripts\python -m alembic upgrade head
 .venv\Scripts\python -m uvicorn app.main:app
 ```
 
