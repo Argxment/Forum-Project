@@ -49,6 +49,23 @@ $env:DATABASE_URL = 'sqlite:///./.venv/social.db'
 
 Ошибки имеют поле `detail`: 401 — неверные данные входа или токен, 409 — занятый email или username, 422 — ошибка валидации.
 
+## Публичное API для frontend
+
+Все пути ниже относительно `/api/v1`. Гости могут читать данные. Для изменений передавайте Bearer JWT. Без токена `is_liked` и `is_following` равны `false`. Email доступен только владельцу через `/auth/me` и при регистрации.
+
+| Ресурс | Методы и данные |
+|---|---|
+| `/users/search?q=...`, `/users/{id}` | GET: поиск по части имени или username, профиль со счётчиками |
+| `/users/me` | PATCH: `display_name`, `bio`, `avatar_url` (http/https); для очистки последних двух передайте null |
+| `/users/{id}/followers`, `/users/{id}/following` | GET: подписчики и подписки |
+| `/users/{id}/follow`, `/posts/{id}/like` | POST добавить, DELETE снять; повтор безопасен, ответ 204 |
+| `/posts`, `/users/{id}/posts` | GET: общая лента или записи автора, новые сверху |
+| `/posts`, `/posts/{id}/comments` | POST: `{"content":"Текст"}` от 1 до 10000 символов, ответ 201 |
+| `/posts/{id}` | GET, PATCH с `content`, DELETE (204) |
+| `/posts/{id}/comments`, `/comments/{id}` | GET списка в хронологическом порядке, DELETE одного комментария (204) |
+
+Списки — JSON-массивы, `limit` от 1 до 100 (по умолчанию 20), `offset` от 0. Время в UTC. Для изменений автор определяется по JWT. Самоподписка — 400, изменение чужой записи — 403, отсутствующая запись — 404. Точные схемы полей доступны в `/openapi.json`.
+
 ## Для команды
 
 Добавляйте маршруты в `app/api/v1/endpoints` и подключайте в `app/api/v1/router.py`.
