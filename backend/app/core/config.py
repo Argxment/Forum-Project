@@ -1,6 +1,13 @@
 from pathlib import Path
 
-from pydantic import AnyHttpUrl, TypeAdapter, field_validator
+from pydantic import (
+    AnyHttpUrl,
+    Field,
+    PositiveInt,
+    SecretStr,
+    TypeAdapter,
+    field_validator,
+)
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -9,10 +16,14 @@ class Settings(BaseSettings):
         env_file=Path(__file__).resolve().parents[2] / ".env",
         env_file_encoding="utf-8",
         extra="ignore",
+        hide_input_in_errors=True,
     )
 
     app_name: str = "SocialNetwork"
     app_env: str = "development"
+    secret_key: SecretStr = Field(min_length=32)
+    access_token_expire_minutes: PositiveInt = 30
+    database_url: SecretStr
     cors_origins: str = "http://localhost:5173"
 
     @field_validator("cors_origins")
