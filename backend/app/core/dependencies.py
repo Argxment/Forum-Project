@@ -11,11 +11,13 @@ from app.models.user import User
 bearer = HTTPBearer(auto_error=False)
 
 
-def get_current_user(
+def get_viewer(
     request: Request,
     db: DbSession,
     credentials: Annotated[HTTPAuthorizationCredentials | None, Depends(bearer)],
-) -> User:
+) -> User | None:
+    if "authorization" not in request.headers:
+        return None
     unauthorized = HTTPException(
         401, "Invalid or expired token", headers={"WWW-Authenticate": "Bearer"}
     )
@@ -29,6 +31,17 @@ def get_current_user(
     if user is None:
         raise unauthorized
     return user
+
+
+Viewer = Annotated[User | None, Depends(get_viewer)]
+
+
+def get_current_user(viewer: Viewer) -> User:
+    if viewer is None:
+        raise HTTPException(
+            401, "Authentication required", headers={"WWW-Authenticate": "Bearer"}
+        )
+    return viewer
 
 
 CurrentUser = Annotated[User, Depends(get_current_user)]
