@@ -2,7 +2,7 @@ from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
-from sqlalchemy import create_engine
+from sqlalchemy import create_engine, event
 
 from app.api.v1.router import router
 from app.core.config import Settings
@@ -17,6 +17,12 @@ def create_app(settings: Settings) -> FastAPI:
             pool_pre_ping=True,
             hide_parameters=True,
         )
+        if engine.dialect.name == "sqlite":
+
+            @event.listens_for(engine, "connect")
+            def enable_foreign_keys(connection, record):
+                connection.execute("PRAGMA foreign_keys=ON")
+
         app.state.engine = engine
         try:
             yield
