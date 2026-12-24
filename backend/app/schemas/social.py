@@ -60,6 +60,7 @@ class Entry(BaseModel):
 
 
 class PostView(Entry):
+    media: list[str] | None = None
     likes_count: int
     comments_count: int
     is_liked: bool

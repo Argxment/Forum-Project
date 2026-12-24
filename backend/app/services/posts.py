@@ -4,6 +4,7 @@ from sqlalchemy.orm import Session
 
 from app.models import Comment, Like, Post, User
 from app.schemas.social import CommentView, Page, PostView
+from app.services.media import remove_files
 
 
 def require_post(db: Session, post_id: int) -> Post:
@@ -31,6 +32,7 @@ def post_query(viewer: User | None):
     return select(
         Post.id,
         Post.content,
+        Post.media,
         Post.created_at,
         Post.updated_at,
         User,
@@ -62,10 +64,15 @@ def read_post(db: Session, post_id: int, viewer: User | None) -> PostView:
 
 
 def save_post(
-    db: Session, user: User, content: str, post_id: int | None = None
+    db: Session,
+    user: User,
+    content: str,
+    post_id: int | None = None,
+    *,
+    media: list[str] | None = None,
 ) -> PostView:
     if post_id is None:
-        post = Post(author_id=user.id, content=content)
+        post = Post(author_id=user.id, content=content, media=media)
         db.add(post)
     else:
         post = require_post(db, post_id)
@@ -79,8 +86,11 @@ def save_post(
 
 def remove_entry(db: Session, user: User, entry: Post | Comment):
     require_owner(entry, user)
+    attachments = entry.media if isinstance(entry, Post) else None
     db.delete(entry)
     db.commit()
+    if attachments:
+        remove_files(attachments)
 
 
 def comments(db: Session, post_id: int, page: Page):

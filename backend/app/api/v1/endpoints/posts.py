@@ -1,11 +1,12 @@
 from typing import Annotated
 
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter, Depends, Form, UploadFile
+from fastapi.responses import FileResponse
 
 from app.core.dependencies import CurrentUser, Viewer
 from app.db.session import DbSession
 from app.schemas.social import CommentView, Content, Page, PostView, ResourceId
-from app.services import interactions, posts
+from app.services import interactions, media, posts
 
 router = APIRouter(tags=["Posts"])
 Pagination = Annotated[Page, Depends()]
@@ -65,3 +66,31 @@ def like(db: DbSession, user: CurrentUser, post_id: ResourceId):
 @router.delete("/posts/{post_id}/like", status_code=204)
 def unlike(db: DbSession, user: CurrentUser, post_id: ResourceId):
     interactions.like(db, post_id, user.id, enabled=False)
+
+
+@router.post(
+    "/posts/with-media",
+    status_code=201,
+    responses={
+        413: {"description": "Attachment limit exceeded"},
+        415: {"description": "Unsupported format"},
+    },
+)
+def publish_media(
+    db: DbSession,
+    user: CurrentUser,
+    content: Annotated[str, Form(min_length=1, max_length=10000, pattern=r"\S")],
+    files: list[UploadFile],
+) -> PostView:
+    keys = []
+    try:
+        media.store(files, keys)
+        return posts.save_post(db, user, content.strip(), media=keys)
+    except Exception:
+        media.remove_files(keys)
+        raise
+
+
+@router.get("/media/{key}", response_class=FileResponse)
+def attachment(key: str):
+    return media.serve(key)
