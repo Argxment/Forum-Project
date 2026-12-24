@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1500 940" fill="none" stroke="#5385a5">
+  <defs>
+    <path id="coast" d="M-80 220Q190 120 240 300T160 505Q70 529 180 695T82 1000"/>
+    <g id="bank" stroke-width=".85"><use href="#coast"/><use href="#coast" x="14" y="9"/><use href="#coast" x="35" y="14"/><use href="#coast" x="42" y="21"/><use href="#coast" x="72" y="36"/><use href="#coast" x="102" y="52"/></g>
+  </defs>
+  <use href="#bank"/><use href="#bank" transform="translate(1500 925) rotate(180)"/>
+  <g opacity=".6"><circle cx="124" cy="754" r="204"/><circle cx="124" cy="754" r="192" stroke-width="9" stroke-dasharray="1 10"/><path d="M0 754H1500M124 0V940M0 860L1060 0M0 667L410 940M124 754L1500 330"/></g>
+  <path stroke-dasharray="6 10" stroke-width="2" d="M-20 620C147 395 167 858 410 693S1202 340 1320 532S1418 715 1530 705"/>
+</svg>
