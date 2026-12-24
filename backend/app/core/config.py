@@ -19,7 +19,7 @@ class Settings(BaseSettings):
         hide_input_in_errors=True,
     )
 
-    app_name: str = "SocialNetwork"
+    app_name: str = "Штурвал"
     app_env: str = "development"
     secret_key: SecretStr = Field(min_length=32)
     access_token_expire_minutes: PositiveInt = 30
