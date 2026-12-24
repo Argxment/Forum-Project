@@ -21,6 +21,8 @@ import {
   Moon,
 } from "lucide-react";
 import "@fontsource-variable/manrope";
+import "@fontsource/spectral/cyrillic-600.css";
+import "@fontsource/spectral/latin-600.css";
 import "./style.css";
 import { type Account, cache, changeSession, useRead } from "./api";
 import { Failure, Identity, Session } from "./shared";
@@ -169,36 +171,7 @@ function App() {
           </Routes>
         </main>
         <aside className="panel stack">
-          <svg className="sea" aria-hidden="true" viewBox="0 0 300 168">
-            <rect width="300" height="168" fill="#1258da" />
-            <circle cx="211" cy="72" r="47" fill="#ffda39" />
-            <path
-              d="M25 44q8 -8 16 0q8 -8 16 0M62 30q6 -6 12 0q6 -6 12 0"
-              stroke="white"
-              strokeWidth="3"
-              fill="none"
-            />
-            <path
-              d="M0 119 Q40 92 107 109 T226 105 T330 96V168H0Z"
-              fill="#59b8ff"
-            />
-            <g className="boat">
-              <path d="M135 22L69 107H135Z" fill="white" />
-              <path d="M141 40L185 107H141Z" fill="#ffda39" />
-              <path d="M57 113H197L174 135H80Z" fill="#081d4b" />
-              <path d="M135 14v13l-25 -7Z" fill="#ffda39" />
-            </g>
-            <path
-              d="M0 130 Q45 116 99 129 T218 125 T325 128V168H0Z"
-              fill="#063da5"
-            />
-            <path
-              d="M0 149 Q50 135 111 149 T234 145 T320 142"
-              stroke="#76bfff"
-              strokeWidth="3"
-              fill="none"
-            />
-          </svg>
+          <img className="sea" alt="" src="/cape.svg" />
           {me ? (
             <h2>Здесь может быть ваша реклама!</h2>
           ) : (
