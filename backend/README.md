@@ -1,4 +1,4 @@
-# SocialNetwork API
+# Штурвал API
 
 Python 3.12+, команды PowerShell из каталога `backend`. При первом запуске:
 
