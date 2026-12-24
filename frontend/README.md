@@ -1,4 +1,4 @@
-# Круг · React + TypeScript
+# Штурвал · React + TypeScript
 
 Запустите FastAPI с миграциями по инструкции в `../backend/README.md`. Проверьте, что `/docs` содержит `/api/v1/posts` и `/api/v1/users/search`.
 

@@ -1,4 +1,4 @@
-# Круг
+# Штурвал
 
 Социальная сеть на React, FastAPI и PostgreSQL 17. Для запуска нужны Docker и Compose v2. Из корня на Linux выполните один раз:
 
