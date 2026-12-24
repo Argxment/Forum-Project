@@ -1,4 +1,4 @@
-import { useEffect, useSyncExternalStore } from "react";
+import { useEffect, useState, useSyncExternalStore } from "react";
 import { createRoot } from "react-dom/client";
 import {
   BrowserRouter,
@@ -11,8 +11,18 @@ import {
   useNavigate,
 } from "react-router-dom";
 import { QueryClientProvider } from "@tanstack/react-query";
-import { House, Search, User, Settings2, LogOut, Orbit } from "lucide-react";
+import {
+  House,
+  Search,
+  User,
+  Settings2,
+  LogOut,
+  Sun,
+  Moon,
+} from "lucide-react";
 import "@fontsource-variable/manrope";
+import "@fontsource/spectral/cyrillic-600.css";
+import "@fontsource/spectral/latin-600.css";
 import "./style.css";
 import { type Account, cache, changeSession, useRead } from "./api";
 import { Failure, Identity, Session } from "./shared";
@@ -24,6 +34,33 @@ function subscribe(update: () => void) {
   window.addEventListener("session", update);
   return () => window.removeEventListener("session", update);
 }
+function ThemeButton() {
+  const [dark, setDark] = useState(
+    document.documentElement.dataset.theme === "dark",
+  );
+  function toggle() {
+    const next = dark ? "light" : "dark";
+    document.documentElement.dataset.theme = next;
+    setDark(!dark);
+    try {
+      localStorage.setItem("shturval-theme", next);
+    } catch {
+      /* Keep the tab preference. */
+    }
+  }
+  return (
+    <button
+      className="theme"
+      onClick={toggle}
+      aria-pressed={dark}
+      aria-label="Тёмная тема"
+      title={dark ? "Включить светлую тему" : "Включить тёмную тему"}
+    >
+      {dark ? <Sun /> : <Moon />}
+    </button>
+  );
+}
+
 function App() {
   const token = useSyncExternalStore(subscribe, () =>
     sessionStorage.getItem("access"),
@@ -53,10 +90,11 @@ function App() {
       <header>
         <div className="wrap row">
           <Link className="logo" to="/">
-            <Orbit />
-            Круг
+            <img src="/wheel.svg" width="44" height="44" alt="" />
+            Штурвал
           </Link>
           <span className="space" />
+          <ThemeButton />
           {me ? (
             <>
               <Identity user={me} />
@@ -133,20 +171,20 @@ function App() {
           </Routes>
         </main>
         <aside className="panel stack">
-          <div className="art">
-            <i />
-            <i />
-            <i />
-          </div>
-          <h2>{me ? "Найти своих" : "Добро пожаловать в Круг"}</h2>
-          <p>
-            {me
-              ? "Ищите людей по имени и подписывайтесь на их профили."
-              : "Читайте обсуждения, делитесь мыслями и знакомьтесь с людьми."}
-          </p>
-          <Link className="primary" to={me ? "/search" : "/register"}>
-            {me ? "Поиск людей" : "Создать аккаунт"}
-          </Link>
+          <img className="sea" alt="" src="/cape.svg" />
+          {me ? (
+            <h2>Здесь может быть ваша реклама!</h2>
+          ) : (
+            <>
+              <h2>Добро пожаловать в «Штурвал»</h2>
+              <p>
+                Читайте обсуждения, делитесь мыслями и знакомьтесь с людьми.
+              </p>
+              <Link className="primary" to="/register">
+                Создать аккаунт
+              </Link>
+            </>
+          )}
         </aside>
       </div>
     </Session.Provider>

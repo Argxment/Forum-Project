@@ -3,7 +3,20 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
-    <title>Круг — форум</title>
+    <link rel="icon" href="/wheel.svg" />
+    <script>
+      let theme = matchMedia("(prefers-color-scheme: dark)").matches
+        ? "dark"
+        : "light";
+      try {
+        const saved = localStorage.getItem("shturval-theme");
+        if (saved === "dark" || saved === "light") theme = saved;
+      } catch {
+        /* Storage may be disabled. */
+      }
+      document.documentElement.dataset.theme = theme;
+    </script>
+    <title>Штурвал — форум</title>
   </head>
   <body>
     <div id="root"></div>

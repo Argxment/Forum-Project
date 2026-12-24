@@ -54,7 +54,7 @@ export function Auth({ signup = false }: { signup?: boolean }) {
   });
   return (
     <form className="panel stack auth" noValidate onSubmit={submit}>
-      <h1>{signup ? "Регистрация" : "Вход в Круг"}</h1>
+      <h1>{signup ? "Регистрация" : "Вход в Штурвал"}</h1>
       <label>
         {signup ? "Имя пользователя" : "Почта или имя пользователя"}
         <input autoComplete="username" {...register("login")} />
