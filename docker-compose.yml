@@ -16,6 +16,8 @@ services:
       retries: 15
   backend:
     build: ./backend
+    volumes:
+      - media:/app/uploads
     restart: unless-stopped
     depends_on:
       db:
@@ -45,3 +47,4 @@ services:
       retries: 6
 volumes:
   pgdata:
+  media:
