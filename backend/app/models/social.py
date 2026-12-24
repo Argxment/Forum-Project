@@ -1,6 +1,7 @@
 from datetime import datetime
 
 from sqlalchemy import (
+    JSON,
     BigInteger,
     CheckConstraint,
     DateTime,
@@ -35,6 +36,7 @@ class Authored(Record):
 
 class Post(Authored, Base):
     __tablename__ = "posts"
+    media: Mapped[list[str] | None] = mapped_column(JSON(none_as_null=True))
     __table_args__ = (
         Index("ix_posts_feed", "created_at", "id"),
         Index("ix_posts_author", "author_id", "created_at", "id"),
