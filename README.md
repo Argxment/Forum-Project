@@ -1,24 +1,32 @@
 # Штурвал
 
-Социальная сеть на React, FastAPI и PostgreSQL 17. Для запуска нужны Docker и Compose v2. Из корня на Linux выполните один раз:
+[Открыть сайт](https://cinnamurra.ru) · [Документация API](https://cinnamurra.ru/docs)
+
+«Штурвал» — социальная сеть с общей лентой. Читать посты, комментарии и профили можно без регистрации. После входа можно публиковать записи, ставить лайки, комментировать и подписываться на других пользователей.
+
+К записи можно прикрепить до четырёх файлов общим размером до 50 МБ: изображения JPEG, PNG, WebP и видео MP4, WebM. Видео воспроизводится прямо в ленте.
+
+## Как запустить локально
+
+Понадобятся Git и Docker с Compose v2. Скачайте проект:
 
 ```sh
-umask 077
-test -e .env || sed -e "s/^POSTGRES_PASSWORD=$/POSTGRES_PASSWORD=$(openssl rand -hex 32)/" -e "s/^SECRET_KEY=$/SECRET_KEY=$(openssl rand -hex 48)/" .env.example > .env
+git clone https://github.com/Argxment/Forum-Project.git
+cd Forum-Project
 ```
 
-На Windows скопируйте `.env.example` в `.env` и заполните оба значения разными случайными строками (например, два вызова `python -c "import secrets; print(secrets.token_hex(48))"`). Для пароля БД используйте символы hex, так как он входит в URL. Для сервера установите `APP_ENV=production` и `PUBLIC_ORIGIN` с HTTPS без завершающего слеша. Не перезаписывайте `.env` при обновлении.
+Скопируйте `.env.example` в `.env` в корне проекта. Задайте два разных случайных значения: `POSTGRES_PASSWORD` для PostgreSQL и `SECRET_KEY` для подписи токенов. Для каждого подойдёт строка из 64 шестнадцатеричных символов. Если установлен OpenSSL, выполните `openssl rand -hex 32` отдельно для каждого значения.
+
+Запустите приложение:
 
 ```sh
 docker compose up -d --build --wait
-docker compose ps
-curl -fsS http://127.0.0.1:8081/api/v1/posts
 ```
 
-Откройте [сайт](http://localhost:8081) или [Swagger](http://localhost:8081/docs). Проверьте регистрацию, создание поста и комментария. Гости могут читать ленту. Для разработки без Docker см. [backend](backend/README.md), [схему БД](backend/DATABASE.md) и [frontend](frontend/README.md).
+Откройте [Штурвал](http://localhost:8081) или [Swagger](http://localhost:8081/docs). Для остановки выполните `docker compose stop`, для повторного запуска — `docker compose start`.
 
-Публичный HTTPS-прокси должен направлять все пути на `http://127.0.0.1:8081`, передавая Host и X-Forwarded-Proto. Внутренний Nginx обслуживает React и передаёт API в backend. PostgreSQL хранит данные в томе `krug_pgdata`. После готовности БД backend применяет Alembic до запуска Uvicorn.
+## Как это работает
 
-Перед обновлением сохраните резервную копию вне репозитория: `docker compose exec -T db pg_dump -U krug -Fc krug > ../krug.dump`. Повторите команду запуска. Диагностика: `docker compose logs --tail=80`. Для остановки используйте `docker compose stop`, для запуска — `docker compose start`. Не используйте `down -v`: он удалит данные.
+Nginx отдаёт интерфейс на React и TypeScript и передаёт запросы `/api/v1` в FastAPI. При запуске Alembic применяет миграции PostgreSQL. База и вложения хранятся в отдельных томах Docker. Команда `docker compose down -v` удалит оба тома вместе с данными.
 
-Вложения хранятся в томе `krug_media`. Сохраняйте его вместе с дампом БД. На внешнем Nginx установите `client_max_body_size 52m;` для сайта: 50 МБ на файлы плюс поля формы. Поддерживаются JPEG, PNG, WebP, MP4 и WebM без перекодирования.
+[Интерфейс](frontend/README.md) · [Сервер](backend/README.md) · [Схема базы данных](backend/DATABASE.md)
