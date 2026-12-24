@@ -1,6 +1,8 @@
-import { useState } from "react";
+import { useRef, useEffect, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import {
+  ImagePlus,
+  X,
   Heart,
   MessageCircle,
   Pencil,
@@ -8,8 +10,52 @@ import {
   Send,
   RefreshCw,
 } from "lucide-react";
-import { cache, type Entry, type Post, useRead, useWrite } from "./api";
+import { base, cache, type Entry, type Post, useRead, useWrite } from "./api";
 import { Failure, Identity, List, useMe } from "./shared";
+
+function Attachment({ item }: { item: File | string }) {
+  const [url, setUrl] = useState("");
+  const [failed, setFailed] = useState(false);
+  useEffect(() => {
+    if (typeof item === "string") return;
+    const preview = URL.createObjectURL(item);
+    setUrl(preview);
+    return () => URL.revokeObjectURL(preview);
+  }, [item]);
+  const src =
+    typeof item === "string"
+      ? base + "/media/" + encodeURIComponent(item)
+      : url;
+  if (!src) return null;
+  if (failed)
+    return (
+      <a href={src} download>
+        Скачать файл для просмотра
+      </a>
+    );
+  const video =
+    typeof item === "string"
+      ? /\.(mp4|webm)$/.test(item)
+      : item.type.startsWith("video/");
+  return video ? (
+    <video
+      controls
+      playsInline
+      preload="metadata"
+      src={src}
+      onError={() => setFailed(true)}
+    />
+  ) : (
+    <a href={src} target="_blank" rel="noreferrer">
+      <img
+        loading="lazy"
+        src={src}
+        alt="Изображение публикации"
+        onError={() => setFailed(true)}
+      />
+    </a>
+  );
+}
 
 function Editor({
   path,
@@ -21,7 +67,35 @@ function Editor({
   cancel?: () => void;
 }) {
   const [text, set] = useState(initial);
-  const save = useWrite(path, () => {
+  const input = useRef<HTMLInputElement>(null);
+  const [files, setFiles] = useState<File[]>([]);
+  const [warning, warn] = useState("");
+  function select(selection: FileList | null) {
+    const next = [...files, ...Array.from(selection ?? [])];
+    if (
+      next.length > 4 ||
+      next.reduce((size, file) => size + file.size, 0) > 50 * 1024 * 1024
+    )
+      return warn("До 4 файлов общим размером до 50 МБ");
+    if (
+      next.some(
+        (f) =>
+          ![
+            "image/jpeg",
+            "image/png",
+            "image/webp",
+            "video/mp4",
+            "video/webm",
+          ].includes(f.type),
+      )
+    )
+      return warn("Выберите JPEG, PNG, WebP, MP4 или WebM");
+    setFiles(next);
+    warn("");
+  }
+  const save = useWrite(files.length ? "/posts/with-media" : path, () => {
+    setFiles([]);
+    warn("");
     set("");
     cancel?.();
   });
@@ -32,7 +106,13 @@ function Editor({
       className="panel stack editor"
       onSubmit={(e) => {
         e.preventDefault();
-        if (text.trim())
+        if (!text.trim() || save.isPending) return;
+        if (files.length) {
+          const form = new FormData();
+          form.append("content", text.trim());
+          files.forEach((file) => form.append("files", file));
+          save.mutate({ data: form });
+        } else
           save.mutate({
             method: cancel ? "PATCH" : "POST",
             data: { content: text.trim() },
@@ -48,7 +128,57 @@ function Editor({
         value={text}
         onChange={(e) => set(e.target.value)}
       />
+      {files.length > 0 && (
+        <div className="attachments">
+          {files.map((file, i) => (
+            <div className="preview" key={file.name + file.lastModified + i}>
+              <Attachment item={file} />
+              <button
+                type="button"
+                disabled={save.isPending}
+                aria-label={"Убрать " + file.name}
+                onClick={() => {
+                  setFiles(files.filter((_, index) => index !== i));
+                  warn("");
+                }}
+              >
+                <X />
+              </button>
+            </div>
+          ))}
+        </div>
+      )}
+      {warning && <div role="alert">{warning}</div>}
+      {files.length > 0 && !text.trim() && (
+        <span>Добавьте подпись к публикации</span>
+      )}
       <div className="row">
+        {!reply && !cancel && (
+          <>
+            <input
+              hidden
+              ref={input}
+              type="file"
+              multiple
+              accept="image/jpeg,image/png,image/webp,video/mp4,video/webm"
+              onChange={(e) => {
+                select(e.target.files);
+                e.target.value = "";
+              }}
+            />
+            <button
+              type="button"
+              className="attach"
+              disabled={files.length >= 4 || save.isPending}
+              title="До 4 файлов, всего 50 МБ"
+              aria-label="Прикрепить фото или видео"
+              onClick={() => input.current?.click()}
+            >
+              <ImagePlus />
+              <span>Фото и видео</span>
+            </button>
+          </>
+        )}
         <small>{text.length} / 10 000</small>
         <span className="space" />
         {cancel && (
@@ -58,7 +188,13 @@ function Editor({
         )}
         <button className="primary" disabled={!text.trim() || save.isPending}>
           <Send />
-          {cancel ? "Сохранить" : reply ? "Отправить" : "Опубликовать"}
+          {save.isPending
+            ? "Отправка…"
+            : cancel
+              ? "Сохранить"
+              : reply
+                ? "Отправить"
+                : "Опубликовать"}
         </button>
       </div>
       <Failure error={save.error} />
@@ -141,6 +277,13 @@ export function Card({
         )}
       </div>
       <p>{entry.content}</p>
+      {!!post?.media?.length && (
+        <div className="attachments">
+          {post.media.map((key) => (
+            <Attachment item={key} key={key} />
+          ))}
+        </div>
+      )}
       <div className="row">
         <small>
           {date.toLocaleString("ru", {

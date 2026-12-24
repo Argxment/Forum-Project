@@ -25,6 +25,7 @@ export type Entry = {
   updated_at: string;
 };
 export type Post = Entry & {
+  media?: string[] | null;
   likes_count: number;
   comments_count: number;
   is_liked: boolean;
@@ -32,10 +33,12 @@ export type Post = Entry & {
 export const cache = new QueryClient({
   defaultOptions: { queries: { retry: false, staleTime: 15000 } },
 });
-const base = (
+export const base = (
   import.meta.env.VITE_API_URL || "http://localhost:8000/api/v1"
 ).replace(/\/$/, "");
 const errors: Record<number, string> = {
+  413: "Превышен лимит 50 МБ или 25 мегапикселей на фото",
+  415: "Не удалось прочитать файл. Выберите JPEG, PNG, WebP, MP4 или WebM.",
   400: "Проверьте данные",
   401: "Войдите снова",
   403: "Недостаточно прав",
@@ -57,12 +60,13 @@ export async function api<T>(
 ): Promise<T> {
   const token = sessionStorage.getItem("access");
   const headers = new Headers();
-  if (data) headers.set("Content-Type", "application/json");
+  if (data && !(data instanceof FormData))
+    headers.set("Content-Type", "application/json");
   if (token) headers.set("Authorization", `Bearer ${token}`);
   const res = await fetch(base + path, {
     method,
     headers,
-    body: JSON.stringify(data),
+    body: data instanceof FormData ? data : JSON.stringify(data),
     signal,
   }).catch(() => {
     throw new Error("Нет связи с сервером. Проверьте подключение.");

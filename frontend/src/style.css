@@ -545,3 +545,40 @@ header .identity {
     transform: translateY(5px);
   }
 }
+
+.attachments {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 270px), 1fr));
+  gap: 10px;
+}
+.attachments img,
+.attachments video {
+  display: block;
+  width: 100%;
+  max-height: 65vh;
+  object-fit: contain;
+  background: var(--paper);
+  border-radius: 14px;
+}
+.preview {
+  position: relative;
+  min-width: 0;
+}
+.preview button {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  padding: 8px;
+}
+.preview img,
+.preview video {
+  max-height: 230px;
+}
+.editor .row {
+  flex-wrap: wrap;
+}
+@media (max-width: 780px) {
+  .attach span {
+    display: none;
+  }
+}
